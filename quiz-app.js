@@ -331,6 +331,17 @@ const { createApp, reactive } = Vue;
     },
 
     methods: {
+      // Production hostnames use the production session service and cart.
+      // Every other hostname (shc-stage.com, *.webflow.io, localhost, unknown
+      // hosts) uses the sandbox/development endpoints.
+      getEndpoints() {
+        const isProduction = ["soberlink.com", "www.soberlink.com"].includes(
+          window.location.hostname.toLowerCase(),
+        );
+        return isProduction
+          ? { sessionService: productionSession, cartUrl: cart }
+          : { sessionService: developmentSession, cartUrl: sandboxCart };
+      },
       preloadImage(url) {
         if (!url || _preloaded.has(url)) return;
         const img = new Image();
@@ -415,7 +426,7 @@ const { createApp, reactive } = Vue;
         return "No More Authentication";
       },
       async createEcommerceSession(bearerToken) {
-        const sessionService = window.sl_global_session_service_endpoint;
+        const { sessionService } = this.getEndpoints();
         const sessionUri = `${sessionService}/sessions`;
 
         const response = await fetch(sessionUri, {
@@ -434,7 +445,7 @@ const { createApp, reactive } = Vue;
         return jsonObj.sessionId.toString();
       },
       async updateEcommerceSession(ecommerceSession, bearerToken) {
-        const sessionService = window.sl_global_session_service_endpoint;
+        const { sessionService } = this.getEndpoints();
         const sessionUri = `${sessionService}/sessions`;
         const response = await fetch(
           `${sessionUri}/${ecommerceSession.sessionId}`,
@@ -455,7 +466,7 @@ const { createApp, reactive } = Vue;
         return await response.json();
       },
       async getEcommerceSession(sessionId, bearerToken) {
-        const sessionService = window.sl_global_session_service_endpoint;
+        const { sessionService } = this.getEndpoints();
         const sessionUri = `${sessionService}/sessions`;
         const response = await fetch(`${sessionUri}/${sessionId}`, {
           method: "GET",
@@ -657,9 +668,9 @@ const { createApp, reactive } = Vue;
 
           await this.submitToMake();
 
-          const redirectUrl = window.sl_global_cart_redirect_url;
+          const redirectUrl = this.getEndpoints().cartUrl;
           if (!redirectUrl) {
-            throw new Error("Missing sl_global_cart_redirect_url");
+            throw new Error("Missing cart redirect URL");
           }
 
           const url = `${redirectUrl}?sessionId=${session.sessionId}`;
