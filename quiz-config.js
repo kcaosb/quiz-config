@@ -1,29 +1,16 @@
 window.quizConfig = {
-  version: "2026-04-27",
+  version: "2026-11-30",
   startId: "q1_useCase",
-  activeConnectVariant: "s7",
-  deviceVariants: {
-    connect: {
-      connect: {
-        label: "Connect",
-        param: "connect",
-        imageUrl:
-          "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/6887f2ec5c894c7fd201e4d4_connect-dec-tree-100px-w.avif",
-      },
-      s7: {
-        label: "Soberlink 7.0",
-        param: "s7",
-        imageUrl:
-          "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/68cd9c1923caa0a031c70739_soberlink7-dec-tree-100px-w.avif",
-      },
+  devices: {
+    s7: {
+      label: "Soberlink 7.0",
+      imageUrl:
+        "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/68cd9c1923caa0a031c70739_soberlink7-dec-tree-100px-w.avif",
     },
     "cellular 2": {
-      default: {
-        label: "Cellular 2",
-        param: "cellular 2",
-        imageUrl:
-          "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/6887f2ecf01bc5160d57ba58_cellular-2-dec-tree-100px-w.avif",
-      },
+      label: "Cellular 2",
+      imageUrl:
+        "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/6887f2ecf01bc5160d57ba58_cellular-2-dec-tree-100px-w.avif",
     },
   },
   modals: {
@@ -59,6 +46,11 @@ window.quizConfig = {
       titleHtml: "<strong>What is a Contact?</strong>",
       bodyHtml:
         "A “Contact” is a person who will receive the results. This is typically a family member, friend, or treatment professional.",
+    },
+    mtcInfo: {
+      titleHtml: "<strong>What is an MTC?</strong>",
+      bodyHtml:
+        "A Minimum Term Contract (MTC) is a commitment to monitor for a set length of time, either 365 days or 120 days. A longer commitment lowers your price.",
     },
     womanStory: {
       titleHtml:
@@ -1547,7 +1539,7 @@ window.quizConfig = {
         {
           value: "rent",
           labelHtml:
-            "<div style='margin-bottom: 5px;'>Rent the Device <span class='u-normal'>from</span> {PRICE}<span style='font-size: 13px;'>/mo</span></div> <ul class='u-normal' style='font-size: 14px;'><li>Low monthly payment</li><li>No upfront device costs</li><li>Requires a monitoring plan commitment</li></ul>",
+            "<div style='margin-bottom: 5px;'>Rent the Device <span class='u-normal'>from</span> {PRICE}<span style='font-size: 13px;'>/mo</span></div> <ul class='u-normal' style='font-size: 14px;'><li>Low monthly payment</li><li>No upfront device costs</li><li>Must be returned</li></ul><div class='u-normal' style='font-size: 11px; color: #666; margin-top: 5px; line-height: 120%;'>Rentals are available to customers in the United States only.</div>",
           priceRef: { kind: "deviceMin", commitment: "rent 365" },
           icon: {
             url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/69a74e856cfb277a88a9ea3f_rent.avif",
@@ -1558,8 +1550,8 @@ window.quizConfig = {
         {
           value: "own",
           labelHtml:
-            "<div style='margin-bottom: 5px;'>Own the Device <span class='u-normal'>from</span> {PRICE}</div> <ul class='u-normal' style='font-size: 14px;'><li>One-time purchase</li><li>Higher upfront costs</li><li>No Minimum Plan Commitment Required</li></ul>",
-          priceRef: { kind: "deviceMin", commitment: "buy" },
+            "<div style='margin-bottom: 5px;'>Own the Device <span class='u-normal'>from</span> {PRICE}</div> <ul class='u-normal' style='font-size: 14px;'><li>One-time purchase</li><li>Own the device forever</li><li>No additional contracts</li></ul>",
+          priceRef: { kind: "deviceMin", commitment: "buy 365 us" },
           icon: {
             url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/6a0227385cfc2c08d4208674_icon-buy.avif",
             alt: "buy icon",
@@ -1577,20 +1569,25 @@ window.quizConfig = {
       options: [
         {
           value: "connect",
-          title: "{CONNECT_FAMILY_LABEL}",
-          subtitle: "No minimum monitoring commitment required",
+          title: "Soberlink 7.0",
           descriptionHtml: `Bluetooth device uses smartphone to transmit test results.<br><span style='color: #00abdf; font-size: 10px;'>Smartphone pairing required.</span>`,
-          priceRef: { kind: "device", device: "connect", commitment: "buy" },
-          icon: {
-            url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/6887f2ec5c894c7fd201e4d4_connect-dec-tree-100px-w.avif",
-            alt: "{CONNECT_FAMILY_LABEL}",
+          pricePrefixHtml:
+            "<span class='u-normal' style='font-size: 12px;'>Starting at </span>",
+          priceRef: {
+            kind: "device",
+            device: "s7",
+            commitment: "buy 365 us",
           },
-          nextId: "res_final_own_connect",
+          icon: {
+            url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/68cd9c1923caa0a031c70739_soberlink7-dec-tree-100px-w.avif",
+            alt: "Soberlink 7.0",
+          },
+          nextId: "qD3_own_monitorDuration",
         },
         {
           value: "cellular 2",
           title: "Cellular 2",
-          subtitle: "No minimum monitoring commitment required",
+          // subtitle: "No minimum monitoring commitment required",
           descriptionHtml: `
           All-in-one device uses cellular data to transmit test results.<br><span style='color: #00abdf; font-size: 10px;'>No smartphone pairing required.</span>`,
           priceRef: { kind: "device", device: "cellular 2", commitment: "buy" },
@@ -1602,12 +1599,19 @@ window.quizConfig = {
         },
       ],
     },
-    qD2_rent_monitorDuration: {
-      id: "qD2_rent_monitorDuration",
+    qD3_own_monitorDuration: {
+      id: "qD3_own_monitorDuration",
       type: "singleChoice",
-      text: "How long do you plan on using Soberlink? Pay less by monitoring longer.",
+      textHtml:
+        "<span class='u-bold'>Device prices are based on monitoring duration.</span> How long do you plan on using Soberlink?",
       choiceLayout: "rentDeviceCards",
       size: "xxlg",
+      infoIcon: {
+        url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/69a9fcbcf5cd846f8b7e504b_icon%20info.png",
+        alt: "Info icon",
+        text: "What is an MTC?",
+      },
+      infoLink: { type: "lightbox", id: "mtcInfo", labelHtml: "MTC info" },
       options: [
         {
           value: "oneYear",
@@ -1621,12 +1625,84 @@ window.quizConfig = {
             },
           },
           metaHtml:
-            "<div style='font-size: 16px;'>{CONNECT_FAMILY_LABEL} Device</div>",
+            "<div style='font-size: 16px;'>Soberlink 7.0 Device Price</div>",
+          smartphoneReq: "$300 savings when committing to a year",
+          subMetaHtml: "Requires a 365-Day Monitoring Commitment",
+          priceRef: {
+            kind: "device",
+            device: "s7",
+            commitment: "buy 365 us",
+          },
+          icon: {
+            url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/6a0227385d60e5e580e45d8b_icon-one-year-v2.avif",
+            alt: "1 year calendar icon",
+          },
+          nextId: "res_final_own_connect_365_us",
+        },
+        {
+          value: "fourMonths",
+          labelHtml:
+            "<span class='u-normal'>I plan to monitor for at least</span> 4 months.",
+          metaHtml: "<div style='font-size: 16px;'>Soberlink 7.0 Device Price</div>",
+          smartphoneReq: "$100 savings when committing to 4 months",
+          subMetaHtml: "Requires a 120-Day Monitoring Commitment",
+          priceRef: {
+            kind: "device",
+            device: "s7",
+            commitment: "buy 120 us",
+          },
+          icon: {
+            url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/6a022738f054f35424d22dad_icon-four-months.avif",
+            alt: "4 month calendar icon",
+          },
+          nextId: "res_final_own_connect_120_us",
+        },
+        {
+          value: "noCommitment",
+          labelHtml:
+            "<span class='u-normal'>I plan to monitor</span> as needed.",
+          metaHtml: "<div style='font-size: 16px;'>Soberlink 7.0 Device Price</div>",
+          smartphoneReq: "No savings without committing",
+          subMetaHtml: "No monitoring commitment required",
+          priceRef: { kind: "device", device: "s7", commitment: "buy" },
+          icon: {
+            url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/6b00b1f09520f62c533ef92d_icon---months.avif",
+            alt: "calendar icon",
+          },
+          nextId: "res_final_own_connect",
+        },
+      ],
+    },
+    qD2_rent_monitorDuration: {
+      id: "qD2_rent_monitorDuration",
+      type: "singleChoice",
+      text: "How long do you plan on using Soberlink? Pay less by monitoring longer.",
+      choiceLayout: "rentDeviceCards",
+      size: "xxlg",
+      infoIcon: {
+        url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/69a9fcbcf5cd846f8b7e504b_icon%20info.png",
+        alt: "Info icon",
+        text: "What is an MTC?",
+      },
+      infoLink: { type: "lightbox", id: "mtcInfo", labelHtml: "MTC info" },
+      options: [
+        {
+          value: "oneYear",
+          labelHtml:
+            "<span class='u-normal'>I plan to monitor for at least</span> one year.",
+          badge: {
+            label: "EXPERTS SUGGEST AT LEAST 1 YEAR OF MONITORING",
+            icon: {
+              url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/6994c2f22b9a7cc99fa25884_Star%20Badge.png",
+              alt: "info",
+            },
+          },
+          metaHtml: "<div style='font-size: 16px;'>Soberlink 7.0 Device</div>",
           smartphoneReq: "Smartphone bluetooth pairing required",
           subMetaHtml: "Requires a 365-Day Monitoring Commitment",
           priceRef: {
             kind: "device",
-            device: "connect",
+            device: "s7",
             commitment: "rent 365",
             cadence: "mo",
           },
@@ -1640,13 +1716,12 @@ window.quizConfig = {
           value: "fourMonths",
           labelHtml:
             "<span class='u-normal'>I plan to monitor for at least</span> 4 months.",
-          metaHtml:
-            "<div style='font-size: 16px;'>{CONNECT_FAMILY_LABEL} Device</div>",
+          metaHtml: "<div style='font-size: 16px;'>Soberlink 7.0 Device</div>",
           smartphoneReq: "Smartphone bluetooth pairing required",
           subMetaHtml: "Requires a 120-Day Monitoring Commitment",
           priceRef: {
             kind: "device",
-            device: "connect",
+            device: "s7",
             commitment: "rent 120",
             cadence: "mo",
           },
@@ -1706,7 +1781,7 @@ window.quizConfig = {
       `,
       textTokens: {
         RENT_START: { kind: "deviceMin", commitment: "rent 365" },
-        BUY_START: { kind: "deviceMin", commitment: "buy" },
+        BUY_START: { kind: "deviceMin", commitment: "buy 365 us" },
       },
       ctaLabel: "Next",
     },
@@ -1978,12 +2053,12 @@ window.quizConfig = {
       type: "final",
       programFromPlan: true,
       planFromPlan: true,
-      device: "Connect",
+      device: "s7",
       ownership: "own",
       pricing: {
         devicePriceRef: {
           kind: "device",
-          device: "connect",
+          device: "s7",
           commitment: "buy",
         },
         devicePricePrefix: "starting at ",
@@ -1991,8 +2066,52 @@ window.quizConfig = {
         commitment: "no minimum plan commitment required",
       },
       deviceIcon: {
-        url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/6887f2ec5c894c7fd201e4d4_connect-dec-tree-100px-w.avif",
-        alt: "Connect Device",
+        url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/68cd9c1923caa0a031c70739_soberlink7-dec-tree-100px-w.avif",
+        alt: "Soberlink 7.0 Device",
+      },
+      nextId: null,
+    },
+    res_final_own_connect_365_us: {
+      id: "res_final_own_connect_365_us",
+      type: "final",
+      programFromPlan: true,
+      planFromPlan: true,
+      device: "s7",
+      ownership: "own",
+      pricing: {
+        devicePriceRef: {
+          kind: "device",
+          device: "s7",
+          commitment: "buy 365 us",
+        },
+        devicePriceSuffix: " (one-time purchase)",
+        commitment: "365-day monitoring commitment",
+      },
+      deviceIcon: {
+        url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/68cd9c1923caa0a031c70739_soberlink7-dec-tree-100px-w.avif",
+        alt: "Soberlink 7.0 Device",
+      },
+      nextId: null,
+    },
+    res_final_own_connect_120_us: {
+      id: "res_final_own_connect_120_us",
+      type: "final",
+      programFromPlan: true,
+      planFromPlan: true,
+      device: "s7",
+      ownership: "own",
+      pricing: {
+        devicePriceRef: {
+          kind: "device",
+          device: "s7",
+          commitment: "buy 120 us",
+        },
+        devicePriceSuffix: " (one-time purchase)",
+        commitment: "120-day monitoring commitment",
+      },
+      deviceIcon: {
+        url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/68cd9c1923caa0a031c70739_soberlink7-dec-tree-100px-w.avif",
+        alt: "Soberlink 7.0 Device",
       },
       nextId: null,
     },
@@ -2026,26 +2145,21 @@ window.quizConfig = {
       type: "final",
       programFromPlan: true,
       planFromPlan: true,
-      device: "Connect",
+      device: "s7",
       ownership: "rent",
       pricing: {
         monthlyRef: {
           kind: "device",
-          device: "connect",
+          device: "s7",
           commitment: "rent 365",
           cadence: "mo",
         },
         commitment: "365-day monitoring commitment",
       },
-      // text:
-      //   "Our Recommendation\n\n" +
-      //   "Soberlink is the ultimate investment in safety and trust—because time with your kids is priceless.\n\n" +
-      //   "LEVEL & PLAN (from your previous selection),\n" +
-      //   "CONNECT + $19/mo.\n\n" +
-      //   "Add to Cart »  |  Email Recommendations »",
+
       deviceIcon: {
-        url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/6887f2ec5c894c7fd201e4d4_connect-dec-tree-100px-w.avif",
-        alt: "Connect Device",
+        url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/68cd9c1923caa0a031c70739_soberlink7-dec-tree-100px-w.avif",
+        alt: "Soberlink 7.0 Device",
       },
       nextId: null,
     },
@@ -2055,26 +2169,20 @@ window.quizConfig = {
       type: "final",
       programFromPlan: true,
       planFromPlan: true,
-      device: "Connect",
+      device: "s7",
       ownership: "rent",
       pricing: {
         monthlyRef: {
           kind: "device",
-          device: "connect",
+          device: "s7",
           commitment: "rent 120",
           cadence: "mo",
         },
         commitment: "120-day monitoring commitment",
       },
-      // text:
-      //   "Our Recommendation\n\n" +
-      //   "Soberlink is the ultimate investment in safety and trust—because time with your kids is priceless.\n\n" +
-      //   "LEVEL & PLAN (from your previous selection),\n" +
-      //   "CONNECT + $29/mo.\n\n" +
-      //   "Add to Cart »  |  Email Recommendations »",
       deviceIcon: {
-        url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/6887f2ec5c894c7fd201e4d4_connect-dec-tree-100px-w.avif",
-        alt: "Connect Device",
+        url: "https://cdn.prod.website-files.com/5f001b69b01d2658098e3f5c/68cd9c1923caa0a031c70739_soberlink7-dec-tree-100px-w.avif",
+        alt: "Soberlink 7.0 Device",
       },
       nextId: null,
     },
