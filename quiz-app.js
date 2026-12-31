@@ -6,6 +6,7 @@ const _preloaded = new Set();
 // Keep in sync with the <option value="..."> attributes in the Webflow page.
 const HEAR_OTHER = "Other";
 const HEAR_RECOVERY_COMMUNITY = "Recovery Community";
+const HEAR_OTHER_ATTORNEY = "Attorney";
 
 // Devices the quiz can sell. Keys match sl_global_device_commitment_pricing,
 // sl_global_net_suite_item_id_2 and the `devices` block of the config.
@@ -13,11 +14,6 @@ const QUIZ_DEVICES = ["s7", "cellular 2"];
 
 // Free-text companion answers are stored as `${nodeId}${OTHER_TEXT_SUFFIX}`.
 const OTHER_TEXT_SUFFIX = "_otherText";
-
-// PROMO-JAN1 START
-// Hover-out delay timer for the final-screen price info tooltips.
-let promoCloseTimer = null;
-// PROMO-JAN1 END
 
 const app = createApp({
   name: "quiz",
@@ -48,6 +44,7 @@ const app = createApp({
       hear: "",
       howHearOther: "",
       howHearRC: "",
+      howHearAttorney: "",
       bagModalError: "",
       bagModalState: "form",
       terms: false,
@@ -61,11 +58,6 @@ const app = createApp({
       inquiryMessage: "",
       inquiryModalState: "form",
       inquiryModalError: "",
-
-      // PROMO-JAN1 START
-      // Which price info tooltip is open: "plan", "device" or null.
-      promoTip: null,
-      // PROMO-JAN1 END
     };
   },
   computed: {
@@ -84,15 +76,20 @@ const app = createApp({
     isHowHearRC() {
       return this.isShareProgram && this.hear === HEAR_RECOVERY_COMMUNITY;
     },
+    isHowHearAttorney() {
+      return this.isShareProgram && this.hear === HEAR_OTHER_ATTORNEY;
+    },
     canSubmitBagForm() {
       const email = String(this.bagEmail || "").trim();
       const hear = String(this.hear || "").trim();
       const other = String(this.howHearOther || "").trim();
       const rc = String(this.howHearRC || "").trim();
+      const attorney = String(this.howHearAttorney || "").trim();
 
       if (!email || !hear || !this.terms) return false;
       if (this.isHowHearOther && !other) return false;
       if (this.isHowHearRC && !rc) return false;
+      if (this.isHowHearAttorney && !attorney) return false;
 
       return true;
     },
@@ -116,6 +113,7 @@ const app = createApp({
     canSubmitEmail() {
       const email = String(this.emailResults?.email || "").trim();
       if (!email) return false;
+      if (!this.terms) return false;
 
       const hear = String(this.hear || "").trim();
       if (!hear) return false;
@@ -123,6 +121,11 @@ const app = createApp({
       if (this.isHowHearOther && !String(this.howHearOther || "").trim())
         return false;
       if (this.isHowHearRC && !String(this.howHearRC || "").trim())
+        return false;
+      if (
+        this.isHowHearAttorney &&
+        !String(this.howHearAttorney || "").trim()
+      )
         return false;
 
       return true;
@@ -343,6 +346,10 @@ const app = createApp({
       if (newVal !== HEAR_RECOVERY_COMMUNITY) {
         this.howHearRC = "";
       }
+
+      if (newVal !== HEAR_OTHER_ATTORNEY) {
+        this.howHearAttorney = "";
+      }
     },
   },
   mounted() {
@@ -457,7 +464,7 @@ const app = createApp({
 
       if (!this.isMonitoredClientConfirmed()) {
         el.setCustomValidity(
-          "Please confirm this is the monitored client's email and that monitoring begins after checkout.",
+          "Please check the box to agree before continuing.",
         );
         el.reportValidity();
         return false;
@@ -606,6 +613,7 @@ const app = createApp({
       this.hear = "";
       this.howHearOther = "";
       this.howHearRC = "";
+      this.howHearAttorney = "";
       this.terms = false;
     },
     validateBagResultsForm() {
@@ -613,6 +621,7 @@ const app = createApp({
       const hear = String(this.hear || "").trim();
       const other = String(this.howHearOther || "").trim();
       const rc = String(this.howHearRC || "").trim();
+      const attorney = String(this.howHearAttorney || "").trim();
 
       if (!email) {
         this.bagModalError = this.isShareProgram
@@ -640,6 +649,11 @@ const app = createApp({
 
       if (this.isHowHearRC && !rc) {
         this.bagModalError = "Please tell us which recovery community.";
+        return false;
+      }
+
+      if (this.isHowHearAttorney && !attorney) {
+        this.bagModalError = "Please specify the type of attorney.";
         return false;
       }
 
@@ -757,6 +771,14 @@ const app = createApp({
       if (this.isHowHearRC && !String(this.howHearRC || "").trim()) {
         this.emailModalState = "form";
         this.emailModalError = "Please tell us which recovery community.";
+        return;
+      }
+      if (
+        this.isHowHearAttorney &&
+        !String(this.howHearAttorney || "").trim()
+      ) {
+        this.emailModalState = "form";
+        this.emailModalError = "Please specify the type of attorney.";
         return;
       }
 
@@ -1327,9 +1349,11 @@ const app = createApp({
       this.emailModalState = "form";
       this.emailModalError = "";
       this.emailForResults = this.emailResults.email || "";
+      this.terms = false;
       this.hear = "";
       this.howHearOther = "";
       this.howHearRC = "";
+      this.howHearAttorney = "";
       this.openModal("emailResults");
     },
     toggleMulti(value) {
@@ -1493,6 +1517,7 @@ const app = createApp({
         row.hear = this.hear || "";
         row.howHearOther = this.howHearOther || "";
         row.howHearRC = this.howHearRC || "";
+        row.howHearAttorney = this.howHearAttorney || "";
       }
 
       if (this.submissionSource === "bag") {
@@ -1615,15 +1640,6 @@ const app = createApp({
 
       if (price === undefined || price === null) return "";
 
-      // PROMO-JAN1 START
-      const promoHtml = this.promoPriceHtml(
-        this.promoPlanOld(planNode),
-        price,
-        "mo",
-      );
-      if (promoHtml) return promoHtml;
-      // PROMO-JAN1 END
-
       return `$${price}<span style='font-size: 12px;'>/mo</span>`;
     },
     programKeyFromLabel(label) {
@@ -1692,15 +1708,6 @@ const app = createApp({
       if (!pricing) return "";
 
       if (String(res?.ownership || "").toLowerCase() === "rent") {
-        // PROMO-JAN1 START
-        const promoHtml = this.promoPriceHtml(
-          this.promoDeviceOld(res),
-          this.resolvePriceRef(pricing.monthlyRef),
-          "mo",
-        );
-        if (promoHtml) return promoHtml;
-        // PROMO-JAN1 END
-
         return this.finalMonthlyHtml(res);
       }
 
@@ -1731,129 +1738,6 @@ const app = createApp({
         !device.includes("monitored client")
       );
     },
-
-    // ===== PROMO-JAN1 START =====
-    // Temporary "prices increase January 1" display on the final screen.
-    // Config lives in `promoJan1` in quiz-config.js. Display only: nothing
-    // here touches the cart, NetSuite ids, answers or the Make payload.
-    // To remove: delete this block, the other PROMO-JAN1 blocks, and the
-    // `promoCloseTimer` / `promoTip` lines near the top of this file.
-
-    // True until `endsAt` (midnight Pacific, Jan 1). After that the promo is
-    // invisible and the normal price markup renders again.
-    promoActive() {
-      const p = this.cfg?.promoJan1;
-      if (!p || !p.endsAt) return false;
-      const end = Date.parse(p.endsAt);
-      return Number.isFinite(end) && Date.now() < end;
-    },
-    // Jan 1 plan price for the selected plan, or null when the strikethrough
-    // should not show (promo over, no price configured, or the Jan 1 price is
-    // not actually higher than today's, e.g. if the real prices were already
-    // updated).
-    promoPlanOld(planNode) {
-      if (!this.promoActive() || !planNode) return null;
-      const program =
-        planNode.programKey === "level1"
-          ? "level_1"
-          : planNode.programKey === "level2"
-            ? "level_2"
-            : planNode.programKey;
-      const current = this.planPrices?.[program]?.[planNode.planKey];
-      const next = this.cfg.promoJan1.plans?.[program]?.[planNode.planKey];
-      return typeof current === "number" && typeof next === "number" && next > current
-        ? next
-        : null;
-    },
-    // Jan 1 price for a rented device (only configured commitments, so the
-    // 365-day rental and all purchases return null), same rules as above.
-    promoDeviceOld(finalNode) {
-      if (!this.promoActive() || !finalNode) return null;
-      if (String(finalNode.ownership || "").toLowerCase() !== "rent") return null;
-      const device = this.normalizeDeviceKey(finalNode.device);
-      const commitment = this.resolveRentOrBuy(finalNode);
-      const next = this.cfg.promoJan1.devices?.[device]?.[commitment];
-      const current = this.resolvePriceRef(finalNode.pricing?.monthlyRef);
-      return typeof current === "number" && typeof next === "number" && next > current
-        ? next
-        : null;
-    },
-    // Crossed-out Jan 1 price, then today's price in blue. "" when there is
-    // no promo price so callers fall back to the normal markup.
-    promoPriceHtml(oldPrice, currentPrice, unit) {
-      if (typeof oldPrice !== "number" || typeof currentPrice !== "number")
-        return "";
-      const p = this.cfg.promoJan1;
-      return (
-        `<s class="promo-old"><span class="promo-sr">${p.srOldLabel} </span>$${oldPrice}</s> ` +
-        `<span class="promo-new"><span class="promo-sr">${p.srNewLabel} </span>$${currentPrice}</span>` +
-        `<span class="promo-unit">/${unit}</span>`
-      );
-    },
-
-    // ----- info icon tooltip -----
-    // Mouse: opens on hover. Touch: opens/closes on tap. Keyboard: opens on
-    // focus, closes on blur or Escape. Tapping/clicking anywhere else closes it.
-    promoCanHover() {
-      return !!(
-        window.matchMedia &&
-        window.matchMedia("(hover: hover) and (pointer: fine)").matches
-      );
-    },
-    promoOpenTip(key) {
-      clearTimeout(promoCloseTimer);
-      this.promoTip = key;
-      document.addEventListener("pointerdown", this.promoOnOutside);
-      document.addEventListener("keydown", this.promoOnKeydown);
-    },
-    promoCloseTip() {
-      clearTimeout(promoCloseTimer);
-      this.promoTip = null;
-      document.removeEventListener("pointerdown", this.promoOnOutside);
-      document.removeEventListener("keydown", this.promoOnKeydown);
-    },
-    promoOnOutside(e) {
-      const t = e && e.target;
-      if (t && t.closest && t.closest(".promo-tip-wrap")) return;
-      this.promoCloseTip();
-    },
-    promoOnKeydown(e) {
-      if (e && e.key === "Escape") this.promoCloseTip();
-    },
-    promoHover(key, on) {
-      if (!this.promoCanHover()) return;
-      clearTimeout(promoCloseTimer);
-      if (on) {
-        this.promoOpenTip(key);
-      } else {
-        // Short delay so the pointer can travel onto the tooltip itself.
-        promoCloseTimer = setTimeout(() => {
-          if (this.promoTip === key) this.promoCloseTip();
-        }, 150);
-      }
-    },
-    promoToggle(key) {
-      if (this.promoCanHover()) {
-        this.promoOpenTip(key);
-      } else if (this.promoTip === key) {
-        this.promoCloseTip();
-      } else {
-        this.promoOpenTip(key);
-      }
-    },
-    promoFocus(key, e) {
-      let keyboard = true;
-      try {
-        keyboard = !!(e && e.target && e.target.matches(":focus-visible"));
-      } catch (err) {
-        keyboard = true;
-      }
-      if (keyboard) this.promoOpenTip(key);
-    },
-    promoBlur(key) {
-      if (this.promoTip === key) this.promoCloseTip();
-    },
-    // ===== PROMO-JAN1 END =====
   },
 });
 
